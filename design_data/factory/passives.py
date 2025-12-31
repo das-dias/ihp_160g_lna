@@ -6,7 +6,7 @@ from gdsfactory.typings import LayerSpec
 
 from typing import Literal, Union, TypeAlias, List
 import numpy as np
-from numpy import floor, round, ndarray
+from numpy import floor, round
 
 from ihp import tech, cells
 
@@ -29,8 +29,26 @@ def guard_ring(
     **kwargs
 ) -> Component:
     """
-    Create a closed np or pplus guard ring around a boundary box, 
-    or, if bbox is not provided, along a path of points.
+    Create an N-Well (NW) and N-Plus (NP) or a P-Plus (PP) 
+    guard ring around a boundary box, or, if `bbox` is not provided, 
+    along a provided `path` of points.
+    
+    Args:
+        width: Width of the guard ring group path, 
+            defining the width of the Metal1 Path.
+        guardRingSpacing: Spacing between the Metal1 Path and the component BBox.
+        guardRingType: Literal["psub", 'nwell'] Type of Guard-Ring (NP = nwell or PP = psub).
+        bbox: Encapsulated component bounding box.
+        path: Path point for the group path defining the Guard Ring,
+        layer_activ: Activ drawing layer.
+        layer_cont: Contact Via drawing layer. 
+        layer_metal1: Metal1 drawing layer.
+        layer_psd: pSD / P-Plus drawing layer.
+        layer_nwell: NWell drawing layer.
+        layer_nsd: nSD / N-Plus drawing layer.  
+    Returns:
+        c - Component containing the Guard-Ring group path.
+    Raises:
     """
     
     gr_drc = {

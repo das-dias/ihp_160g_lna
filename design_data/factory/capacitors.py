@@ -50,19 +50,100 @@ def cmom(
     spacing: float = 0.26,
     botmetal: LayerSpec = "Metal1",
     topmetal: LayerSpec = "Metal3",
+    layer_metal1: LayerSpec = 'Metal1drawing',
+    layer_metal2: LayerSpec = 'Metal2drawing',
+    layer_metal3: LayerSpec = 'Metal3drawing',
+    layer_metal4: LayerSpec = 'Metal4drawing',
+    layer_metal5: LayerSpec = 'Metal5drawing',
+    layer_metal1pin: LayerSpec = 'Metal1pin',
+    layer_metal2pin: LayerSpec = 'Metal2pin',
+    layer_metal3pin: LayerSpec = 'Metal3pin',
+    layer_metal4pin: LayerSpec = 'Metal4pin',
+    layer_metal5pin: LayerSpec = 'Metal5pin',
+    layer_metal1label: LayerSpec = 'Metal1label',
+    layer_metal2label: LayerSpec = 'Metal2label',
+    layer_metal3label: LayerSpec = 'Metal3label',
+    layer_metal4label: LayerSpec = 'Metal4label',
+    layer_metal5label: LayerSpec = 'Metal5label',
+    layer_metal1nofill: LayerSpec = 'Metal1nofill',
+    layer_metal2nofill: LayerSpec = 'Metal2nofill',
+    layer_metal3nofill: LayerSpec = 'Metal3nofill',
+    layer_metal4nofill: LayerSpec = 'Metal4nofill',
+    layer_metal5nofill: LayerSpec = 'Metal5nofill',
     layer_cap_mark: LayerSpec = "MemCapdrawing",
     layer_text: LayerSpec = "TEXTdrawing",
     model: str = 'cmom',
     **kwargs
-) -> Component:
-    
+) -> Component: 
+    """Create a MOM (Metal-Over-Metal) interdigitated capacitor.
+
+    Args:
+        nfingers: Number of inside fingers.
+        length: Length of the capacitor in micrometers.
+        spacing: Spacing between top and bottom electrodes. 
+            Higher spacing, lower capacitance.
+        botmetal: Bottom Metal layer for the capacitor stack.
+        topmetal: Top Metal layer for the capacitor stack. 
+        --- Layers
+        layer_metal1: Metal1 drawing layer.
+        layer_metal2: Metal2 drawing layer.
+        layer_metal3: Metal3 drawing layer.
+        layer_metal4: Metal4 drawing layer.
+        layer_metal5: Metal5 drawing layer.
+        layer_metal1pin: Metal1 pin logic layer.
+        layer_metal2pin: Metal2 pin logic layer.
+        layer_metal3pin: Metal3 pin logic layer.
+        layer_metal4pin: Metal4 pin logic layer.
+        layer_metal5pin: Metal5 pin logic layer.
+        layer_metal1label: Metal1 label logic layer.
+        layer_metal2label: Metal2 label logic layer.
+        layer_metal3label: Metal3 label logic layer.
+        layer_metal4label: Metal4 label logic layer.
+        layer_metal5label: Metal5 label logic layer.
+        layer_metal1nofill: Metal1 nofill logic layer.
+        layer_metal2nofill: Metal2 nofill logic layer.
+        layer_metal3nofill: Metal3 nofill logic layer.
+        layer_metal4nofill: Metal4 nofill logic layer.
+        layer_metal5nofill: Metal5 nofill logic layer.
+        layer_cap_mark: MemCapdrawing logic layer.
+        layer_text: TEXT drawing layer
+        model: Device model name.
+
+    Returns:
+        Component with MOM capacitor layout.
+    Raises:
+    """
 
     metals = {
-        'Metal1': 'Metal1drawing',
-        'Metal2': 'Metal2drawing',
-        'Metal3': 'Metal3drawing',
-        'Metal4': 'Metal4drawing',
-        'Metal5': 'Metal5drawing',
+        'Metal1': layer_metal1,
+        'Metal2': layer_metal2,
+        'Metal3': layer_metal3,
+        'Metal4': layer_metal4,
+        'Metal5': layer_metal5,
+    }
+
+    labels = {
+        'Metal1': layer_metal1label,
+        'Metal2': layer_metal2label,
+        'Metal3': layer_metal3label,
+        'Metal4': layer_metal4label,
+        'Metal5': layer_metal5label,
+    }
+
+    pins = {
+        'Metal1': layer_metal1pin,
+        'Metal2': layer_metal2pin,
+        'Metal3': layer_metal3pin,
+        'Metal4': layer_metal4pin,
+        'Metal5': layer_metal5pin,
+    }
+
+    nofills = {
+        'Metal1': layer_metal1nofill,
+        'Metal2': layer_metal2nofill,
+        'Metal3': layer_metal3nofill,
+        'Metal4': layer_metal4nofill,
+        'Metal5': layer_metal5nofill,
     }
 
     pdk_design_rules = {
@@ -116,7 +197,8 @@ def cmom(
         
         
         #   add no fill and no QRC layers to the mom device region
-        nofill_layer = metal_layer.capitalize()+'nofill'
+        #nofill_layer = metal_layer.capitalize()+'nofill'
+        nofill_layer = nofills[metal_layer.capitalize()]
         c.add_ref(gf.components.bbox(
             c, layer=nofill_layer
         ))
@@ -128,9 +210,10 @@ def cmom(
     ))
 
     # add ports 
-    pin_layer: LayerSpec = metal_layer.capitalize()+'pin'
-    label_layer: LayerSpec = metal_layer.capitalize()+'label'
-    
+    #pin_layer: LayerSpec = metal_layer.capitalize()+'pin'
+    #label_layer: LayerSpec = metal_layer.capitalize()+'label'
+    pin_layer = pins[metal_layer.capitalize()]
+    label_layer = labels[metal_layer.capitalize()]
     c.add_port(
         "PLUS",
         center=(top_pad_ref.x, top_pad_ref.y), 
@@ -214,8 +297,6 @@ def cmom(
 def cmim(
     width: float = 6.0,
     length: float = 6.0,
-    bot_enclosure: float = 0.6,
-    top_enclosure: float = 0.36,
     layer_metal5: LayerSpec = "Metal5drawing",
     layer_mim: LayerSpec = "MIMdrawing",
     layer_vmim: LayerSpec = "Vmimdrawing",
@@ -238,19 +319,28 @@ def cmim(
     Args:
         width: Width of the capacitor in micrometers.
         length: Length of the capacitor in micrometers.
-        capacitance: Target capacitance in fF (optional).
+        bot_enclosure: Bottol Metal5 layer enclosure
+        top_enclosure: 
+        layer_metal5: Metal 5 drawing layer.
+        layer_mim: MIM device drawing layer.
+        layer_vmim: Vmim (MIM-TopMetal1 Via) drawing layer.
+        layer_topmetal1: TopMetal1 drawing layer.
+        layer_cap_mark: MemCap drawing layer.
+        layer_m4nofill: Metal4 nofill logic layer.
+        layer_m5nofill: Metal5 nofill logic layer.
+        layer_tm1nofill: TopMetal1 nofill logic layer.
+        layer_tm2nofill: TopMetal2 nofill logic layer.
+        layer_text: TEXT drawing layer.
+        layer_metal5label: Metal5 label logic layer.
+        layer_topmetal1label: TopMetal1 label logic layer.
+        layer_metal5pin: Metal5 pin logic layer.
+        layer_topmetal1pin: TopMetal1 pin logic layer.
+
         model: Device model name.
-        layer_metal4: Bottom plate metal layer.
-        layer_metal5: Top plate metal layer.
-        layer_mim: MIM dielectric layer.
-        layer_via4: Via layer for top plate connection.
-        layer_topmetal1: Top metal layer for connections.
-        layer_topvia1: Via to top metal layer.
-        layer_cap_mark: Capacitor marker layer.
-        layer_nofill: No metal filler layer.
 
     Returns:
         Component with MIM capacitor layout.
+    Raises:
     """
 
     c = Component()
@@ -267,8 +357,13 @@ def cmim(
         # vias
         'vmim_size': 0.42,
         'vmim_spacing': 0.52,
-        'vmim_enc_metal': 0.42
+        'vmim_enc_metal': 0.42,
+        'vmim_enc': 0.6, # bot_enclosure
+        'mim_enc': 0.36 #top_enclosure
     }
+
+    bot_enclosure = mim_drc['vmim_enc']
+    top_enclosure = mim_drc['mim_enc']
     
     # verification
     assert width > mim_drc['mim_min_size'], f"MIM width > {mim_drc['mim_min_size']}"
@@ -280,6 +375,7 @@ def cmim(
     length = round(length / grid) * grid
 
     # build capacitor stack
+
     # Bottom plate (Metal4)
     bottom_plate_width = width + 2 * bot_enclosure + 2*top_enclosure
     bottom_plate_length = length + 2 * bot_enclosure + 2*top_enclosure
@@ -324,6 +420,7 @@ def cmim(
     vias.x = top.x
     vias.y = top.y
 
+    # Add no fill logic layers
 
     logic = [
         layer_cap_mark, layer_m4nofill, 
@@ -337,6 +434,7 @@ def cmim(
             centered=True,
         )
         c.add_ref(ll)
+
 
     minus = c.add_port(
         name="MINUS",
@@ -427,7 +525,7 @@ def rfcmim(
     layer_cont: LayerSpec = "Contdrawing",
     layer_metal1: LayerSpec = "Metal1drawing",
     layer_psd: LayerSpec = "pSDdrawing",
-    layer_rfpad: LayerSpec = "RFPaddrawing",
+    #layer_rfpad: LayerSpec = "RFPaddrawing",
     layer_activnoqrc: LayerSpec = "Activnoqrc",
     layer_metal1noqrc: LayerSpec = "Metal1noqrc",
     layer_metal2noqrc: LayerSpec = "Metal2noqrc",
@@ -444,14 +542,40 @@ def rfcmim(
     layer_metal1label: LayerSpec = "Metal1label",
     model: str = 'rfcmim'
 ) -> Component:
+    """Create a MIM (Metal-Insulator-Metal) capacitor isolated by a 
+    bulk charge-drift encapsulation P-Plus guard-ring.
+
+    Args:
+        width: Width of the capacitor in micrometers.
+        length: Length of the capacitor in micrometers.
+        
+        layer_metal5: Metal 5 drawing layer.
+        layer_mim: MIM device drawing layer.
+        layer_vmim: Vmim (MIM-TopMetal1 Via) drawing layer.
+        layer_topmetal1: TopMetal1 drawing layer.
+        layer_cap_mark: MemCap drawing layer.
+        layer_m4nofill: Metal4 nofill logic layer.
+        layer_m5nofill: Metal5 nofill logic layer.
+        layer_tm1nofill: TopMetal1 nofill logic layer.
+        layer_tm2nofill: TopMetal2 nofill logic layer.
+        layer_text: TEXT drawing layer.
+        layer_metal5label: Metal5 label logic layer.
+        layer_topmetal1label: TopMetal1 label logic layer.
+        layer_metal5pin: Metal5 pin logic layer.
+        layer_topmetal1pin: TopMetal1 pin logic layer.
+
+        model: Device model name.
+
+    Returns:
+        Component with MIM capacitor layout.
+    Raises:
+    """
 
     c = Component()
     
     cap = cmim(
         width=width,
         length=length,
-        bot_enclosure=0.6,
-        top_enclosure=0.36,
         layer_metal5=layer_metal5,
         layer_mim=layer_mim,
         layer_vmim=layer_vmim,
@@ -553,14 +677,9 @@ def rfcmim(
         layer=layer_text
     )
 
-
-
     c.info['model'] = model
 
     return c
-
-
-
 
 
 if __name__ == "__main__":
